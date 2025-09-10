@@ -72,6 +72,22 @@ fn main() {
         }
     }
 
+    if cfg!(feature = "yuv") {
+        let include =
+            env::var_os("DEP_YUV_INCLUDE").expect("libyuv-sys should have set pkgconfig path");
+        avif.define("LIBYUV_INCLUDE_DIR", include);
+
+        if let Some(pc_path) = env::var_os("DEP_YUV_PKGCONFIG") {
+            pc_paths.insert(0, pc_path.into());
+        }
+
+        if let Some(staticlib) = env::var_os("DEP_YUV_STATICLIB") {
+            avif.define("LIBYUV_LIBRARY", staticlib);
+        }
+    } else {
+        avif.configure_arg("-DCMAKE_DISABLE_FIND_PACKAGE_libyuv=1");
+    }
+
     eprintln!("building libavif");
 
     let local_pc_files = env::join_paths(pc_paths).unwrap();
@@ -85,8 +101,7 @@ fn main() {
     } else {
         "Debug"
     })
-    .configure_arg("-DCMAKE_INSTALL_LIBDIR=lib")
-    .configure_arg("-DCMAKE_DISABLE_FIND_PACKAGE_libyuv=1");
+    .configure_arg("-DCMAKE_INSTALL_LIBDIR=lib");
     if env::var("LIBAVIF_CROSS_WIN32").is_ok() {
         avif.configure_arg("-T host=x64").configure_arg("-A Win32");
     }
