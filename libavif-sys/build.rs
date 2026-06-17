@@ -72,6 +72,30 @@ fn main() {
         }
     }
 
+    env::vars().for_each(|(key, value)| {
+        println!("cargo:{}={}", key, value);
+    });
+
+    #[cfg(feature = "codec-svt")]
+    {
+        let include = env::var_os("DEP_SVTAV1ENC_INCLUDE")
+            .expect("libsvt-sys should have set include path");
+        
+        // Tells libavif to look for and enable SVT-AV1
+        avif.define("AVIF_CODEC_SVT", "1");
+        avif.define("SVT_INCLUDE_DIR", include);
+
+        // Feed the pkg-config path into pc_paths so libavif's FindSvtAv1.cmake 
+        // script can find the static library descriptor automatically
+        if let Some(pc_path) = env::var_os("DEP_SVTAV1ENC_PKGCONFIG") {
+            pc_paths.insert(0, pc_path.into());
+        }
+
+        if let Some(staticlib) = env::var_os("DEP_SVTAV1ENC_STATICLIB") {
+            avif.define("SVT_LIBRARY", staticlib);
+        }
+    }
+
     if cfg!(feature = "yuv") {
         let include =
             env::var_os("DEP_YUV_INCLUDE").expect("libyuv-sys should have set pkgconfig path");
@@ -85,7 +109,7 @@ fn main() {
             avif.define("LIBYUV_LIBRARY", staticlib);
         }
     } else {
-        avif.configure_arg("-DCMAKE_DISABLE_FIND_PACKAGE_libyuv=1");
+        avif.define("AVIF_LIBYUV", "LOCAL");
     }
 
     eprintln!("building libavif");

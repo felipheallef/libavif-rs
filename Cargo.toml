@@ -26,6 +26,7 @@ default = ["codec-dav1d", "codec-rav1e"]
 codec-rav1e = ["libavif-sys/codec-rav1e"]
 codec-dav1d = ["libavif-sys/codec-dav1d"]
 codec-aom = ["libavif-sys/codec-aom"]
+codec-svt = ["libavif-sys/codec-svt"]
 
 [profile.dev]
 opt-level = 2
@@ -40,4 +41,5 @@ members = [
   "libaom-sys",
   "libdav1d-sys",
   "libyuv-sys",
+  "libsvtav1-sys",
 ]
